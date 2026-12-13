@@ -10,10 +10,18 @@ def create_window():
     window.resizable(True, True)
     window.configure(bg="#0D1117")
 
-    # Header
-    header_frame = tk.Frame(window, bg="#0D1117")
+    create_header(window)
+    create_skills_panel(window)
+
+    return window
+
+
+def create_header(parent):
+    # Header container
+    header_frame = tk.Frame(parent, bg="#0D1117")
     header_frame.pack(fill="x")
 
+    # Application title
     title_label = tk.Label(
         header_frame,
         text="SkillMatch",
@@ -23,6 +31,7 @@ def create_window():
     )
     title_label.pack(pady=(20, 5))
 
+    # Application subtitle
     subtitle_label = tk.Label(
         header_frame,
         text="Find opportunities that match your skills",
@@ -32,15 +41,52 @@ def create_window():
     )
     subtitle_label.pack()
 
+
+def create_checkboxes(parent, skills):
+    skill_vars = {}
+
+    for skill in skills:
+        skill_var = tk.BooleanVar(master=parent, value=False)
+        skill_vars[skill] = skill_var
+
+        skill_checkbox = tk.Checkbutton(
+            parent,
+            text=skill,
+            font=("Segoe UI", 12),
+            fg="#F0F6FC",
+            bg="#161B22",
+            activebackground="#161B22",
+            activeforeground="#58A6FF",
+            selectcolor="#0D1117",
+            variable=skill_var,
+            relief="flat",
+        )
+        skill_checkbox.pack(side="left", padx=(0, 20))
+
+    return skill_vars
+
+
+def get_selected_skills(skill_vars):
+    selected_skills = set()
+
+    for skill, skill_var in skill_vars.items():
+        if skill_var.get():
+            selected_skills.add(skill)
+
+    return selected_skills
+
+
+def create_skills_panel(parent):
     # Skills panel
     skills_frame = tk.Frame(
-        window,
+        parent,
         bg="#161B22",
         padx=20,
         pady=20,
     )
     skills_frame.pack(padx=40, pady=25, fill="x")
 
+    # Skills title
     skills_label = tk.Label(
         skills_frame,
         text="Select your skills",
@@ -57,65 +103,58 @@ def create_window():
     )
     checkbox_frame.pack(pady=(15, 0), fill="x")
 
-    # Skill variables
-    python_var = tk.BooleanVar(master=window, value=False)
-    csharp_var = tk.BooleanVar(master=window, value=False)
-    sql_var = tk.BooleanVar(master=window, value=False)
+    # Available skills
+    skills = [
+        "Python",
+        "C#",
+        "SQL",
+        "Git",
+        "Docker",
+        "Linux",
+        "Django",
+    ]
 
-    # Event handlers
-    def on_skill_toggle():
-        selected_skills = set()
-        if python_var.get():
-            selected_skills.add("Python")
-        if csharp_var.get():
-            selected_skills.add("C#")
-        if sql_var.get():
-            selected_skills.add("SQL")
-        print(selected_skills)
+    skill_vars = create_checkboxes(checkbox_frame, skills)
 
-    # Python checkbox
-    python_checkbox = tk.Checkbutton(
-        checkbox_frame,
-        text="Python",
-        variable=python_var,
-        font=("Segoe UI", 12),
-        fg="#F0F6FC",
-        bg="#161B22",
-        activebackground="#161B22",
-        activeforeground="#58A6FF",
-        selectcolor="#0D1117",
-        command=on_skill_toggle,
+    # Search button handler
+    def on_search_click():
+        selected_skills = get_selected_skills(skill_vars)
+
+        if not selected_skills:
+            status_label.configure(
+                text="Please select at least one skill.",
+                fg="#F85149",
+            )
+        else:
+            result = ", ".join(sorted(selected_skills))
+
+            status_label.configure(
+                text=f"Searching jobs for: {result}",
+                fg="#3FB950",
+            )
+
+    # Search button
+    search_button = tk.Button(
+        skills_frame,
+        text="Search Jobs",
+        font=("Segoe UI", 12, "bold"),
+        fg="#FFFFFF",
+        bg="#238636",
+        activebackground="#2EA043",
+        activeforeground="#FFFFFF",
+        cursor="hand2",
+        relief="flat",
+        padx=20,
+        pady=8,
+        command=on_search_click,
     )
-    python_checkbox.pack(side="left", padx=(0, 20))
+    search_button.pack(anchor="w", pady=(20, 0))
 
-    # C# checkbox
-    csharp_checkbox = tk.Checkbutton(
-        checkbox_frame,
-        text="C#",
-        variable=csharp_var,
-        font=("Segoe UI", 12),
-        fg="#F0F6FC",
+    # Search status
+    status_label = tk.Label(
+        skills_frame,
+        text="",
+        font=("Segoe UI", 11),
         bg="#161B22",
-        activebackground="#161B22",
-        activeforeground="#58A6FF",
-        selectcolor="#0D1117",
-        command=on_skill_toggle,
     )
-    csharp_checkbox.pack(side="left", padx=(0, 20))
-
-    # SQL checkbox
-    sql_checkbox = tk.Checkbutton(
-        checkbox_frame,
-        text="SQL",
-        variable=sql_var,
-        font=("Segoe UI", 12),
-        fg="#F0F6FC",
-        bg="#161B22",
-        activebackground="#161B22",
-        activeforeground="#58A6FF",
-        selectcolor="#0D1117",
-        command=on_skill_toggle,
-    )
-    sql_checkbox.pack(side="left")
-
-    return window
+    status_label.pack(anchor="w", pady=(15, 0))
